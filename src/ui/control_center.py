@@ -1472,6 +1472,21 @@ class ControlCenterManager:
             else:
                 self._focus_tab(tab)
 
+    def prompt_security_alert(self, event_id, file_path, reason, severity):
+        """Forwards an in-app security alert to the active ControlCenterApp on the UI thread."""
+        if self._app and self._app.root:
+            try:
+                self._app.root.after(
+                    0,
+                    self._app._on_in_app_security_alert,
+                    event_id,
+                    file_path,
+                    reason,
+                    severity,
+                )
+            except Exception as e:
+                logger.debug(f"Error scheduling security alert: {e}")
+
     def exit_app(self):
         """Clean shutdown of UI and background guardian."""
         self._destroy_ui()
